@@ -1,7 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
 
 from app.api.deps import DbSession, OrgContext, get_org_context, require_org_roles
 from app.core.errors import AppError
@@ -159,19 +158,13 @@ def upload_asset(
     return AdAssetPublic.model_validate(asset)
 
 
-@router.get("/{project_id}/assets/{asset_id}/file", response_class=FileResponse)
+@router.get("/{project_id}/assets/{asset_id}/file", response_class=Response)
 def download_asset(
     project_id: str, asset_id: str, ctx: MemberCtx, db: DbSession
-) -> FileResponse:
+) -> Response:
     project = ad_service.get_project(db, ctx.organization.id, project_id)
     asset = ad_service.get_asset(db, project, asset_id)
-    path = ad_storage.resolve_asset_path(asset)
-    return FileResponse(
-        path,
-        media_type=asset.content_type,
-        filename=asset.filename,
-        content_disposition_type="inline",
-    )
+    return ad_storage.asset_download_response(asset)
 
 
 @router.delete("/{project_id}/assets/{asset_id}", response_model=Message)

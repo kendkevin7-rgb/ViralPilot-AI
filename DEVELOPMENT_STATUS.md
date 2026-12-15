@@ -12,7 +12,7 @@ the UI.
 
 | Gate | Result |
 | --- | --- |
-| Backend tests (`pytest`) | **51 passed**, exit 0 |
+| Backend tests (`pytest`) | **58 passed**, exit 0 |
 | Backend lint (`ruff check app tests seed.py`) | All checks passed |
 | Frontend lint (`npm run lint`) | No warnings or errors |
 | Frontend unit/component tests (`npm run test`, Vitest + Testing Library) | **31 passed** (4 files) |
@@ -172,7 +172,7 @@ to 0 and no demo campaigns remain.
 
 ### Verification and docs
 - At Phase 3 completion: 34 backend tests passed; `ruff` clean; frontend lint clean and production
-  build succeeded (20 routes). Phase 4 closed at 37 tests / 21 routes; the backend suite is now 51 tests / 27 routes, plus 31 frontend unit tests and 5 Playwright specs.
+  build succeeded (20 routes). Phase 4 closed at 37 tests / 21 routes; the backend suite is now 58 tests / 27 routes, plus 31 frontend unit tests and 5 Playwright specs.
   27 routes after Phases 5–7.
 - README, API, architecture, security, deployment and status docs updated for Phase 3 scope.
 - Live OAuth publishing to real networks remains intentionally unimplemented; the mock provider is
@@ -221,7 +221,7 @@ to 0 and no demo campaigns remain.
 
 ### Verification and docs
 - Phase 4 closed with 37 backend tests passing; `ruff` clean; frontend lint clean and production
-  build succeeding. The backend suite is 51 tests / 27 routes after Phases 5–7; the frontend adds 31 unit tests and 5 Playwright specs.
+  build succeeding. The backend suite is 58 tests / 27 routes after Phases 5–7; the frontend adds 31 unit tests and 5 Playwright specs.
 - README, API, architecture, deployment and status docs were updated for Phase 4 and again for
   Phases 5–7.
 - Live trend data remains intentionally unimplemented; the mock provider is the only working
@@ -307,6 +307,19 @@ to 0 and no demo campaigns remain.
   badge ("Live · mock"), workspace mockup badge, plans section billing wording, dashboard studio
   badge ("Live"), organization/team upgrade notices now point to the labeled mock billing flow.
 
+## Free-tier readiness (2026-12-15)
+
+- Added a pluggable storage layer (`app/services/storage.py`): `STORAGE_BACKEND=local` keeps the
+  previous `UPLOAD_DIR` behavior; `STORAGE_BACKEND=s3` targets any S3-compatible bucket (AWS S3,
+  Cloudflare R2, Backblaze B2, MinIO). Assets stream through the authenticated download route in both
+  modes, path traversal is blocked, and oversized/empty uploads fail with the same 413/422 contract.
+  Production startup and `S3Storage` construction fail fast when bucket/credentials are missing.
+- Added 7 storage tests (58 backend tests total): local save/read/delete roundtrip, size and empty-file
+  rejections, traversal blocking, S3 configuration validation and factory defaults.
+- Documented free testing/deployment options: Groq/Gemini/OpenRouter for AI and Brevo/Resend/Gmail
+  SMTP examples in `backend/.env.example`; a full Vercel + Render + Neon + Cloudflare R2 walkthrough
+  in `docs/DEPLOYMENT.md §10`.
+
 ## Known issues and limitations
 
 1. **Docker configuration is unverified** because Docker was not available locally. Build and run it
@@ -324,12 +337,15 @@ to 0 and no demo campaigns remain.
    yet by browser specs; extend the suite before relying on UI-level regression protection.
 7. **The default AI provider is a template engine**, not a language model. The optional
    OpenAI-compatible provider is implemented but was not exercised against a live third-party API in
-   this environment (no key configured). Add provider contract tests/mocks before relying on it.
+   this environment (no key configured); free-tier endpoints (Groq/Gemini/OpenRouter) are documented
+   in `.env.example` for the first live test. Add provider contract tests/mocks before relying on it.
 8. **Upload safety is basic**: MIME allowlist + size limit + UUID storage + authenticated serving.
    Files are not virus-scanned or re-encoded. For public production, add object storage, malware
    scanning, image re-encoding, and consider `Content-Disposition: attachment` for downloads.
-9. **Assets live on the local filesystem** (`UPLOAD_DIR`). Multi-replica deployments need shared or
-   object storage (S3-compatible) with signed access.
+9. **Assets default to the local filesystem** (`UPLOAD_DIR`, lost on redeploy on stateless hosts).
+   `STORAGE_BACKEND=s3` now supports S3-compatible buckets (R2/B2/MinIO) and has been verified at the
+   configuration/unit level, but no live bucket was exercised in this environment. Restrict bucket
+   CORS and keys to the media path before production.
 10. **No MFA, device/session management UI, or breached-password checks** yet.
 11. **Live billing is not enabled.** The mock provider activates plans and records mock invoices;
     a Rwanda-compatible payment gateway, merchant credentials and webhook verification must be

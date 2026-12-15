@@ -1,12 +1,15 @@
 import os
 import uuid
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.models import AdAsset, AdAssetKind
+from app.services.storage import get_storage
 
 IMAGE_TYPES = {
     "image/jpeg": ".jpg",
@@ -45,76 +48,68 @@ def save_project_asset(
 
     kind = AdAssetKind.IMAGE if content_type in IMAGE_TYPES else AdAssetKind.VIDEO
     max_bytes = settings.max_upload_size_mb * 1024 * 1024
-    relative_dir = Path(organization_id) / project_id
-    absolute_dir = uploads_root() / relative_dir
-    absolute_dir.mkdir(parents=True, exist_ok=True)
-
+    relative_dir = (Path(organization_id) / project_id).as_posix()
     stored_name = f"{uuid.uuid4().hex}{extension}"
-    relative_path = str(relative_dir / stored_name)
-    absolute_path = uploads_root() / relative_path
+    relative_path = f"{relative_dir}/{stored_name}"
 
-    size = 0
     try:
-        with absolute_path.open("wb") as handle:
-            while True:
-                chunk = upload.file.read(1024 * 1024)
-                if not chunk:
-                    break
-                size += len(chunk)
-                if size > max_bytes:
-                    raise AppError(
-                        413,
-                        "file_too_large",
-                        f"Files must be {settings.max_upload_size_mb} MB or smaller.",
-                    )
-                handle.write(chunk)
-    except Exception:
-        absolute_path.unlink(missing_ok=True)
-        raise
+        size = get_storage(settings).save(
+            relative_path, upload.file, max_bytes, content_type
+        )
     finally:
         upload.file.close()
-
-    if size == 0:
-        absolute_path.unlink(missing_ok=True)
-        raise AppError(422, "empty_file", "The uploaded file is empty.")
 
     return _safe_name(upload.filename), relative_path, size, kind
 
 
 def resolve_asset_path(asset: AdAsset) -> Path:
-    root = uploads_root()
-    candidate = (root / asset.stored_path).resolve()
-    try:
-        candidate.relative_to(root)
-    except ValueError as exc:
-        raise AppError(404, "asset_not_found", "Asset file not found.") from exc
-    if not candidate.is_file():
-        raise AppError(404, "asset_not_found", "Asset file not found.")
-    return candidate
+    storage = get_storage()
+    path = getattr(storage, "path", None)
+    if path is None:
+        raise AppError(
+            400,
+            "asset_is_remote",
+            "This asset is stored remotely; download it through the API.",
+        )
+    return path(asset.stored_path)
+
+
+def asset_download_response(asset: AdAsset) -> Response:
+    storage = get_storage()
+    if storage.is_remote:
+        chunks = storage.open_stream(asset.stored_path)
+        disposition = (
+            "inline; filename*=UTF-8''" + quote(asset.filename, safe="")
+        )
+        return StreamingResponse(
+            chunks,
+            media_type=asset.content_type,
+            headers={"Content-Disposition": disposition},
+        )
+    return FileResponse(
+        resolve_asset_path(asset),
+        media_type=asset.content_type,
+        filename=asset.filename,
+        content_disposition_type="inline",
+    )
 
 
 def delete_asset_file(asset: AdAsset) -> None:
-    try:
-        path = resolve_asset_path(asset)
-    except AppError:
-        return
-    path.unlink(missing_ok=True)
+    delete_stored_path(asset.stored_path)
 
 
 def delete_stored_path(relative_path: str) -> None:
-    root = uploads_root()
-    candidate = (root / relative_path).resolve()
     try:
-        candidate.relative_to(root)
-    except ValueError:
+        get_storage().delete(relative_path)
+    except AppError:
         return
-    candidate.unlink(missing_ok=True)
 
 
 __all__ = [
     "ALLOWED_TYPES",
     "IMAGE_TYPES",
     "VIDEO_TYPES",
+    "asset_download_response",
     "delete_asset_file",
     "delete_stored_path",
     "resolve_asset_path",

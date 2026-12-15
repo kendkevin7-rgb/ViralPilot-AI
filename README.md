@@ -27,7 +27,7 @@ available; the UI labels every simulated provider.
   campaigns.
 - Notifications: publishing outcomes, failures, upcoming posts, account disconnects, trend
   discoveries, follower milestones and subscription events, with manager emails.
-- Backend: FastAPI + SQLAlchemy + Alembic, 51 automated tests passing.
+- Backend: FastAPI + SQLAlchemy + Alembic, 58 automated tests passing.
 - Frontend: Next.js 15 App Router + Tailwind CSS, lint/build passing (27 routes), 31 unit/component
   tests (Vitest) and a 5-spec Playwright browser suite.
 - CI: GitHub Actions runs backend lint/tests, frontend lint/unit tests/build and the Playwright suite.
@@ -272,7 +272,7 @@ ViralPilot-AI/
 │   │   │   ├── social/         # provider interface, mock provider, live-provider stub
 │   │   │   └── trends/         # provider interface, mock provider, live-provider stub
 │   │   └── main.py
-│   ├── tests/                  # 51 pytest tests
+│   ├── tests/                  # 58 pytest tests
 │   ├── uploads/                # local ad assets (git-ignored, created on demand)
 │   ├── seed.py                 # super admin + optional demo workspace
 │   ├── requirements*.txt
@@ -378,7 +378,9 @@ Backend (`backend/.env`, see `.env.example`):
 | `FRONTEND_BASE_URL` | Used to build email/invitation links |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS` | Token lifetimes |
 | `EMAIL_BACKEND`, `SMTP_*`, `EMAIL_FROM` | Console or SMTP delivery |
-| `UPLOAD_DIR`, `MAX_UPLOAD_SIZE_MB` | Ad asset storage directory (default `uploads`) and per-file limit (default 20) |
+| `STORAGE_BACKEND` | `local` (default) or `s3` for any S3-compatible bucket (AWS S3, Cloudflare R2, B2, MinIO) |
+| `UPLOAD_DIR`, `MAX_UPLOAD_SIZE_MB` | Local ad asset directory (default `uploads`) and per-file limit (default 20) |
+| `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Bucket settings used when `STORAGE_BACKEND=s3` |
 | `AI_PROVIDER` | `mock` (deterministic template engine, default) or `openai_compatible` |
 | `AI_API_BASE`, `AI_API_KEY`, `AI_MODEL` | OpenAI-compatible endpoint, key and model when `AI_PROVIDER=openai_compatible` |
 | `AI_TIMEOUT_SECONDS` | Provider request timeout (default 45) |
@@ -405,6 +407,11 @@ Frontend (`frontend/.env.local`, optional):
 
 Never commit `.env` files; only the `*.example` templates are tracked.
 
+**Free-tier testing:** real AI works with any OpenAI-compatible free tier (Groq, Gemini, OpenRouter);
+real email works with Brevo/Resend/Gmail SMTP. Example values are commented in `backend/.env.example`.
+A full free deployment walkthrough (Vercel + Render + Neon + Cloudflare R2) is in
+[docs/DEPLOYMENT.md §10](docs/DEPLOYMENT.md#10-free-tier-demo-deployment-vercel--render--neon--r2).
+
 ---
 
 ## Testing & quality gates
@@ -424,7 +431,7 @@ The E2E suite needs the Chromium browser once: `npx playwright install chromium`
 already-running dev servers; in CI it provisions a fresh `e2e.db`, seeds the demo workspace and
 starts both servers itself.
 
-Current results: **51 backend tests**, **31 frontend unit/component tests** and **5 Playwright
+Current results: **58 backend tests**, **31 frontend unit/component tests** and **5 Playwright
 specs** pass; frontend lint is clean and the production build (27 routes) succeeds. A scripted HTTP
 smoke test has verified login, refresh-protected endpoints, signup, profile creation, quota
 enforcement (HTTP 402), invitations/preview, admin stats and role denial end-to-end through the

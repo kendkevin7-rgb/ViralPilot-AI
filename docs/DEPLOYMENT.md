@@ -5,13 +5,17 @@ Phases 1–4 deploy as two services plus persistent storage:
 1. **API** — FastAPI/uvicorn (`backend/`)
 2. **Web** — Next.js (`frontend/`)
 3. **Database** — PostgreSQL recommended; SQLite acceptable only for single-instance evaluation
-4. **Media storage** — local directory (`UPLOAD_DIR`) for ad assets; a persistent volume in Docker
+4. **Media storage** — local directory (`UPLOAD_DIR`) or any S3-compatible bucket (`STORAGE_BACKEND=s3`,
+   e.g. Cloudflare R2) for ad assets; local mode needs a persistent volume in Docker
 
 The Next.js server proxies `/api/v1/*` to the API, so browsers only need the web origin in the common
 case. Direct API origins must be added to `BACKEND_CORS_ORIGINS` if used.
 
 > **Honesty note:** the Docker images and compose file are provided but were not built in the
 > development environment (Docker was unavailable). Validate them on staging before relying on them.
+
+> **No servers?** Section 10 walks through a free-tier deployment (Vercel + Render + Neon + optional
+> Cloudflare R2) for demos and early testing.
 
 ---
 
@@ -33,7 +37,10 @@ case. Direct API origins must be added to `BACKEND_CORS_ORIGINS` if used.
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` (lower if policy requires) |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `14` |
 | `RATE_LIMIT_AUTH`, `RATE_LIMIT_DEFAULT` | Keep or tighten at the edge |
-| `UPLOAD_DIR` | Persistent writable directory for ad assets, e.g. `/data/uploads` in Docker. Defaults to `backend/uploads` locally |
+| `STORAGE_BACKEND` | `local` (default) writes to `UPLOAD_DIR`; `s3` stores assets in any S3-compatible bucket (AWS S3, Cloudflare R2, Backblaze B2, MinIO) so uploads survive redeploys on stateless hosts |
+| `UPLOAD_DIR` | Used when `STORAGE_BACKEND=local`. Persistent writable directory for ad assets, e.g. `/data/uploads` in Docker. Defaults to `backend/uploads` locally |
+| `S3_BUCKET`, `S3_ENDPOINT_URL`, `S3_REGION` | Required when `STORAGE_BACKEND=s3`. R2 example: endpoint `https://<account>.r2.cloudflarestorage.com`, region `auto` |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Bucket credentials scoped to the media bucket (object read/write only) |
 | `MAX_UPLOAD_SIZE_MB` | `20` by default; lower if memory/disk policy requires (streamed to disk, not buffered) |
 | `AI_PROVIDER` | `mock` (default, offline template engine) or `openai_compatible` |
 | `AI_API_BASE` | OpenAI-compatible base URL including `/v1`, e.g. `https://provider.example.com/v1` |
@@ -249,7 +256,8 @@ only from the proxy so rate limiting cannot be spoofed.
 
 1. PostgreSQL + connection pooling.
 2. Redis for rate limiting and future job queues.
-3. Shared object storage for uploaded media (or host-pinned projects) before multiple API replicas.
+3. Shared object storage for uploaded media (`STORAGE_BACKEND=s3` already supports S3-compatible
+   buckets) before multiple API replicas.
 4. AI provider: decide template vs external; if external, verify egress/timeout/rate-limit behavior
    and record the provider's data-processing terms.
 5. Centralized secrets and automatic rotation.
@@ -266,7 +274,8 @@ only from the proxy so rate limiting cannot be spoofed.
       OAuth credentials, publishing jobs and attempts; Phase 4 adds trend records and observations).
 - [ ] Environment variables set; no default JWT secret; `DEBUG=false`; `TOKEN_ENCRYPTION_KEY` backed
       up and stable.
-- [ ] `UPLOAD_DIR` exists, is writable and persistent; `MAX_UPLOAD_SIZE_MB` matches policy.
+- [ ] Storage configured: either `UPLOAD_DIR` is writable and persistent, or `STORAGE_BACKEND=s3`
+      with a verified bucket upload/download/delete; `MAX_UPLOAD_SIZE_MB` matches policy.
 - [ ] AI provider choice recorded; if `openai_compatible`, key/base/model set and a generation tested
       with the intended data-processing terms.
 - [ ] Trend provider choice recorded. `mock` is simulation only; connect an authorized source before
@@ -292,3 +301,48 @@ only from the proxy so rate limiting cannot be spoofed.
 - Restoring a database backup is the safest rollback for destructive schema changes.
 - Uploaded media is not reverted by database rollback; back up and restore `UPLOAD_DIR` consistently
   with the database snapshot.
+
+## 10. Free-tier demo deployment (Vercel + Render + Neon + R2)
+
+A zero-cost stack for demos and early users. Trade-offs: Render free services sleep after ~15 minutes
+idle (slow first request), and free tiers have no SLA.
+
+| Piece | Free service | Notes |
+| --- | --- | --- |
+| Web (Next.js) | Vercel | Import the repo, root directory `frontend`, framework Next.js |
+| API (FastAPI) | Render Web Service (free) | Root `backend`, sleep after idle |
+| Database | Neon Postgres (free) | Replace SQLite before real users |
+| Media | Cloudflare R2 (10 GB free) | Set `STORAGE_BACKEND=s3`; local disk is ephemeral on Render |
+| Email | Brevo (300/day) or Resend (100/day) | `EMAIL_BACKEND=smtp` |
+| AI | Groq / Gemini / OpenRouter free tiers | `AI_PROVIDER=openai_compatible` |
+
+### API on Render
+
+1. New Web Service → repo → root directory `backend`.
+2. Build command: `pip install -r requirements.txt`; start command:
+   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+3. Environment variables (minimum):
+   `ENVIRONMENT=production`, `DEBUG=false`, `DATABASE_URL` (Neon URL with `postgresql+psycopg://`),
+   `JWT_SECRET`, `TOKEN_ENCRYPTION_KEY`, `BACKEND_CORS_ORIGINS=https://<app>.vercel.app`,
+   `FRONTEND_BASE_URL=https://<app>.vercel.app`, `BACKEND_BASE_URL=https://<api>.onrender.com`,
+   `EMAIL_BACKEND=smtp` + `SMTP_*` + `EMAIL_FROM`, `AI_PROVIDER=openai_compatible` + `AI_*`,
+   `STORAGE_BACKEND=s3` + `S3_*`.
+4. Run migrations once (Render Shell): `alembic upgrade head`.
+5. Create the super admin (Render Shell): set `SUPERADMIN_EMAIL/PASSWORD` env vars, run `python seed.py`,
+   then remove them. Never run `python seed.py --demo` in production.
+
+### Web on Vercel
+
+1. Import the repo; root directory `frontend`; framework preset Next.js.
+2. Environment variable: `BACKEND_ORIGIN=https://<api>.onrender.com` (server-side proxy target).
+   `NEXT_PUBLIC_API_URL` can stay at `/api/v1`.
+3. Deploy, then confirm `https://<app>.vercel.app` appears in the API `BACKEND_CORS_ORIGINS`.
+
+### Verify
+
+- `GET https://<api>.onrender.com/api/v1/health` returns OK.
+- Register a user, verify email, create an ad project, upload and download an asset (exercises S3).
+- Generate copy (exercises the AI provider) and check `/ai/provider` reflects the real provider.
+
+Free-tier limitations to revisit before charging users: Render sleep/no SLA, R2 10 GB, email daily caps,
+AI free-tier rate limits, and the need for a custom domain + paid plan for dependable uptime.

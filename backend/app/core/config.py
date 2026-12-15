@@ -52,6 +52,12 @@ class Settings(BaseSettings):
 
     upload_dir: str = "uploads"
     max_upload_size_mb: int = 20
+    storage_backend: Literal["local", "s3"] = "local"
+    s3_bucket: str = ""
+    s3_endpoint_url: str = ""
+    s3_region: str = "auto"
+    s3_access_key_id: str = ""
+    s3_secret_access_key: str = ""
 
     ai_provider: Literal["mock", "openai_compatible"] = "mock"
     ai_api_base: str = "https://api.openai.com/v1"
@@ -116,6 +122,20 @@ class Settings(BaseSettings):
                     'python -c "from cryptography.fernet import Fernet; '
                     'print(Fernet.generate_key().decode())"'
                 )
+            if self.storage_backend == "s3":
+                missing = [
+                    name
+                    for name, value in (
+                        ("S3_BUCKET", self.s3_bucket),
+                        ("S3_ACCESS_KEY_ID", self.s3_access_key_id),
+                        ("S3_SECRET_ACCESS_KEY", self.s3_secret_access_key),
+                    )
+                    if not value
+                ]
+                if missing:
+                    raise RuntimeError(
+                        "STORAGE_BACKEND=s3 requires: " + ", ".join(missing)
+                    )
 
 
 @lru_cache

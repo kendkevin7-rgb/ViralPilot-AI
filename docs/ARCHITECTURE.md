@@ -16,7 +16,7 @@ flowchart LR
     S --> DB[(SQLite dev<br/>PostgreSQL prod)]
     A --> M[Email transport<br/>console outbox / SMTP]
     A --> L[Structured logs<br/>+ audit log]
-    A --> FS[(Local asset storage<br/>UPLOAD_DIR)]
+    A --> FS[(Asset storage<br/>local or S3/R2)]
     A -->|optional HTTPS| AI[OpenAI-compatible<br/>AI provider]
     A --> P[Social provider abstraction<br/>mock now / live adapters pending]
     A --> T[Trend provider abstraction<br/>mock now / live sources pending]
@@ -52,7 +52,7 @@ is possible and controlled by the CORS allowlist.
 | **Analytics provider abstraction** | `AnalyticsProvider` upserts daily account snapshots, per-post metrics and audience activity. The mock is deterministic and labeled; live mode fails with 503 until platform APIs exist. Nullable metrics encode "unavailable", never zero. |
 | **Assistant provider abstraction** | `AssistantProvider` receives a bounded evidence bundle and returns answer text, evidence citations, gaps and actions. `mock-evidence` is deterministic; an OpenAI-compatible provider can phrase answers but cannot bypass evidence rules. |
 | **Billing provider abstraction** | `BillingProvider` isolates checkout, invoices and webhook event parsing. Mock activates plans locally with labeled invoices; live fails until a Rwanda-compatible gateway is configured. Plan changes and downgrade guards remain server-side. |
-| **Local filesystem assets** | Phase 2 stores uploaded creative assets under `UPLOAD_DIR` with UUID names and streams them through authenticated routes. An object-storage adapter is the production next step. |
+| **Pluggable asset storage** | `STORAGE_BACKEND=local` keeps uploaded creatives under `UPLOAD_DIR`; `STORAGE_BACKEND=s3` stores them in any S3-compatible bucket (AWS S3, Cloudflare R2, B2, MinIO) so stateless hosts keep media across redeploys. Files always stream through authenticated API routes in both modes. |
 | **Console email backend** | Development can complete verification/reset flows without SMTP. The same interface sends real mail through SMTP in production. |
 | **localStorage token storage** | Simple SPA-style session management and explicit refresh handling. Tradeoff: XSS could read tokens; the production hardening path is httpOnly cookies. Documented in [SECURITY.md](SECURITY.md). |
 
@@ -662,6 +662,6 @@ introduce parallel permission systems.
 | Social provider | Mock provider works end to end; live adapters absent | `live` mode returns 503 instead of simulating success; real platform apps and review still required |
 | Trend source | Deterministic mock provider; live source absent | Synthetic signals are labeled; refresh is request-driven. Connect an authorized API/licensed feed and scheduled ingestion |
 | Background jobs | In-process publisher thread | No cross-replica coordination; move to a durable shared queue |
-| Tests | 51 backend tests, 31 frontend unit/component tests, 5 Playwright E2E specs, HTTP smoke; CI runs all gates | Expand browser coverage to every module and add provider contract tests |
+| Tests | 58 backend tests, 31 frontend unit/component tests, 5 Playwright E2E specs, HTTP smoke; CI runs all gates | Expand browser coverage to every module and add provider contract tests |
 | Docker | Provided, untested in this environment | Build/verify on Docker-capable host |
 | Analytics | Provider abstraction with a deterministic mock by default | Mock snapshots are labeled and unavailable metrics stay `null`; connect authorized platform APIs for live data |
