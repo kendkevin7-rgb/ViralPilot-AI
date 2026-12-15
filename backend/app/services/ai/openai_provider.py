@@ -93,7 +93,8 @@ class OpenAICompatibleProvider(AIProvider):
                 json={
                     "model": self.model,
                     "temperature": 0.7,
-                    "max_tokens": 1200,
+                    "max_tokens": 2500,
+                    "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
                         {"role": "user", "content": user_prompt},
