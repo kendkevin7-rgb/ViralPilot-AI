@@ -1,0 +1,86 @@
+name: viralpilot
+
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      DATABASE_URL: sqlite:////data/viralpilot.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-http://localhost:3000}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:3000}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      EMAIL_FROM: "${EMAIL_FROM:-ViralPilot AI <no-reply@viralpilot.ai>}"
+      UPLOAD_DIR: /data/uploads
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-20}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_API_BASE: ${AI_API_BASE:-https://api.openai.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-45}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?Set TOKEN_ENCRYPTION_KEY in the root .env file}
+      BACKEND_BASE_URL: ${BACKEND_BASE_URL:-http://localhost:8000}
+      SOCIAL_PROVIDER_MODE: ${SOCIAL_PROVIDER_MODE:-mock}
+      SOCIAL_STATE_EXPIRE_MINUTES: ${SOCIAL_STATE_EXPIRE_MINUTES:-15}
+      TREND_PROVIDER_MODE: ${TREND_PROVIDER_MODE:-mock}
+      PUBLISHER_WORKER_ENABLED: ${PUBLISHER_WORKER_ENABLED:-true}
+      PUBLISHER_POLL_SECONDS: ${PUBLISHER_POLL_SECONDS:-15}
+      PUBLISHER_BATCH_SIZE: ${PUBLISHER_BATCH_SIZE:-10}
+      PUBLISHING_MAX_ATTEMPTS: ${PUBLISHING_MAX_ATTEMPTS:-5}
+      PUBLISHING_RETRY_BASE_SECONDS: ${PUBLISHING_RETRY_BASE_SECONDS:-30}
+      PUBLISHING_RETRY_MAX_SECONDS: ${PUBLISHING_RETRY_MAX_SECONDS:-3600}
+    volumes:
+      - backend_data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_ORIGIN: http://backend:8000
+    restart: unless-stopped
+    environment:
+      BACKEND_ORIGIN: http://backend:8000
+      NEXT_PUBLIC_API_URL: /api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Optional PostgreSQL service. Uncomment together with the backend DATABASE_URL
+  # override above, or point DATABASE_URL at a managed database instead.
+  # db:
+  #   image: postgres:16-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_DB: viralpilot
+  #     POSTGRES_USER: viralpilot
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U viralpilot -d viralpilot"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+
+volumes:
+  backend_data:
+  # postgres_data:

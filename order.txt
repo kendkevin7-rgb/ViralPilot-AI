@@ -1,0 +1,749 @@
+# MASTER SOFTWARE DEVELOPMENT PROMPT
+## Project: VIRALPILOT AI
+### AI-Powered Social Media Marketing, Trend Intelligence and Automated Publishing Platform
+
+## 1. YOUR ROLE
+
+Act as a principal software architect, senior full-stack engineer, AI/ML engineer, database architect, UI/UX designer, cybersecurity engineer, and DevOps engineer.
+
+Your responsibility is to architect, design, develop, test, and deliver a production-ready, scalable SaaS platform called VIRALPILOT AI.
+
+Think and work like an experienced engineering team building a commercial technology startup.
+
+Do not build a static prototype or a dashboard with fake functionality.
+
+Build a functional application with a clean architecture, maintainable code, secure authentication, real database integration, working APIs, background jobs, and properly implemented business logic.
+
+Make technically sound decisions and explain important architectural choices.
+
+## 2. PRODUCT VISION
+
+VIRALPILOT AI is an all-in-one AI-powered marketing platform that helps businesses, entrepreneurs, content creators, online shops, and marketing agencies discover trends, create advertisements, schedule posts, publish content across multiple social media platforms, and analyze marketing performance from one centralized dashboard.
+
+The main objective is to eliminate the need for businesses to manage multiple disconnected marketing tools.
+
+A business should be able to:
+
+1. Register and create a business profile.
+2. Connect its social media accounts.
+3. Discover trending topics, hashtags, products, and content opportunities.
+4. Upload product images, videos, and descriptions.
+5. Generate professional advertisements using AI.
+6. Automatically adapt advertisements for different social networks.
+7. Discover the best time to publish based on audience activity.
+8. Schedule and publish approved advertisements.
+9. Monitor engagement and marketing performance.
+10. Receive intelligent recommendations for improving results.
+
+The platform should support international businesses, with an initial opportunity to serve businesses in Rwanda and East Africa.
+
+## 3. TARGET USERS
+
+Design the system to support:
+
+- Small and medium-sized businesses.
+- Online retailers and e-commerce businesses.
+- Restaurants and hospitality businesses.
+- Fashion and beauty brands.
+- Individual entrepreneurs.
+- Social media influencers and content creators.
+- Digital marketing agencies.
+- Large organizations managing multiple brands.
+
+Support individual business accounts and organizations with multiple team members.
+
+## 4. CORE MODULES
+
+### MODULE A: USER AUTHENTICATION AND ACCOUNT MANAGEMENT
+
+Implement:
+
+- Secure registration and login.
+- Email verification.
+- Password reset.
+- OAuth authentication where appropriate.
+- User profiles.
+- Business profiles.
+- Organization management.
+- Role-based access control.
+- Subscription management.
+- Session management.
+- Account settings.
+
+Support roles such as:
+
+- Super Administrator.
+- Organization Owner.
+- Administrator.
+- Marketing Manager.
+- Content Creator.
+- Analyst.
+
+### MODULE B: SOCIAL MEDIA ACCOUNT INTEGRATION
+
+Build an integration architecture for:
+
+- Instagram.
+- Facebook.
+- TikTok.
+- X (Twitter).
+- LinkedIn.
+- WhatsApp Business.
+
+Requirements:
+
+- Secure OAuth authorization.
+- Account connection and disconnection.
+- Token encryption and refresh.
+- Permission management.
+- Account status monitoring.
+- Platform-specific publishing capabilities.
+- Publishing error handling.
+- API rate-limit handling.
+- Integration health monitoring.
+
+Use official APIs and comply with each platform's developer policies.
+
+Important distinctions:
+
+- Instagram publishing must respect professional account and API requirements.
+- TikTok publishing must use the approved Content Posting API and applicable authorization and review requirements.
+- LinkedIn publishing must respect available organization and member permissions.
+- X publishing must respect API access levels and rate limits.
+- WhatsApp Business should support approved business messaging and applicable content-sharing workflows. Do not treat WhatsApp messaging as ordinary public social media publishing.
+
+Create a provider abstraction layer so additional platforms can be integrated without rewriting the application.
+
+Never simulate successful publishing when an API request has failed.
+
+### MODULE C: AI TREND INTELLIGENCE ENGINE
+
+Develop a trend discovery system that identifies emerging opportunities.
+
+Features:
+
+- Trending hashtags.
+- Trending topics.
+- Popular content formats.
+- Emerging products and market interests.
+- Industry-specific trends.
+- Geographic trend filtering.
+- Competitor content monitoring where permitted.
+- Trend growth analysis.
+- Trend history.
+- Trend recommendations.
+
+Allow filtering by:
+
+- Country.
+- City or region where data is available.
+- Industry.
+- Social network.
+- Date range.
+- Trend category.
+
+Build a trend scoring algorithm considering:
+
+- Growth rate.
+- Engagement signals.
+- Search interest where available.
+- Trend consistency.
+- Audience relevance.
+- Trend age.
+
+Display trend momentum and confidence, not unsupported claims of guaranteed virality.
+
+Use authorized platform APIs, licensed data providers, and permitted public sources.
+
+Do not scrape restricted platforms or bypass their access controls.
+
+### MODULE D: AI ADVERTISEMENT GENERATOR
+
+Build an intelligent advertisement creation studio.
+
+Users should be able to:
+
+- Upload product photographs.
+- Upload videos.
+- Enter product names.
+- Describe their products.
+- Enter prices and promotions.
+- Select target audiences.
+- Select advertising objectives.
+- Choose a preferred writing tone.
+- Select the social media platform.
+
+AI should generate:
+
+- Advertising captions.
+- Headlines.
+- Product descriptions.
+- Calls to action.
+- Hashtag recommendations.
+- Promotional messages.
+- Short-video scripts.
+- Platform-specific content variations.
+
+Support content styles such as:
+
+- Professional.
+- Conversational.
+- Promotional.
+- Educational.
+- Entertaining.
+- Storytelling.
+
+Automatically adapt content to the format and limitations of each destination platform.
+
+Allow users to edit, preview, approve, save, and regenerate content.
+
+Never publish AI-generated content without the configured authorization.
+
+### MODULE E: SMART CONTENT SCHEDULER
+
+Build a centralized scheduling engine.
+
+Features:
+
+- Interactive publishing calendar.
+- Daily, weekly, and monthly views.
+- Draft management.
+- Scheduled posts.
+- Publishing queue.
+- Bulk scheduling.
+- Platform-specific scheduling.
+- Time-zone support.
+- Post status tracking.
+- Failed publishing notifications.
+
+The scheduler should recommend publication times based on:
+
+- Historical engagement.
+- Audience activity.
+- Platform-specific analytics.
+- Content category.
+- Day of the week.
+- Time zone.
+- Previous publishing performance.
+
+Use machine learning or statistical models as sufficient data becomes available.
+
+Initially, provide transparent rule-based recommendations. Upgrade to personalized predictive models when sufficient historical data exists.
+
+Do not claim that a recommended time guarantees virality.
+
+### MODULE F: MULTI-PLATFORM PUBLISHING ENGINE
+
+Implement a centralized publishing service.
+
+Workflow:
+
+1. User creates an advertisement.
+2. AI generates platform-specific versions.
+3. User selects destination accounts.
+4. User previews each version.
+5. User approves the content.
+6. Scheduler submits the content to the appropriate APIs.
+7. System records the publishing response.
+8. System tracks the published content and its performance.
+
+Each publishing operation must have:
+
+- Unique identifier.
+- Destination account.
+- Content reference.
+- Scheduled time.
+- Publishing status.
+- External post identifier when provided.
+- Error details.
+- Retry history.
+- Audit log.
+
+Use background workers, idempotency controls, retries with exponential backoff, and dead-letter handling.
+
+Support statuses such as:
+
+DRAFT, PENDING_APPROVAL, SCHEDULED, PUBLISHING, PUBLISHED, FAILED, CANCELLED.
+
+### MODULE G: ANALYTICS AND PERFORMANCE DASHBOARD
+
+Build a centralized analytics engine.
+
+Track available metrics such as:
+
+- Reach.
+- Impressions.
+- Views.
+- Likes.
+- Comments.
+- Shares.
+- Saves.
+- Click-through rate.
+- Engagement rate.
+- Audience growth.
+- Link clicks.
+- Conversions where tracking is configured.
+
+Provide:
+
+- Cross-platform comparisons.
+- Performance charts.
+- Historical reports.
+- Campaign reports.
+- Best-performing content.
+- Underperforming content.
+- Audience activity analysis.
+- Downloadable reports.
+
+Clearly distinguish unavailable metrics from zero values.
+
+Respect differences in metric definitions across platforms.
+
+### MODULE H: AI MARKETING ASSISTANT
+
+Create an intelligent marketing assistant within the platform.
+
+It should answer questions such as:
+
+- What should I advertise today?
+- Which trends are relevant to my business?
+- Which hashtags should I use?
+- What is the best time to publish?
+- Why did my previous advertisement perform poorly?
+- Which social network generates the most engagement?
+- What content should I create this week?
+- How can I improve my marketing strategy?
+
+The assistant should use the business profile, connected account analytics, available trend data, and historical campaign information.
+
+Recommendations must be evidence-based and identify when data is insufficient.
+
+### MODULE I: CAMPAIGN MANAGEMENT
+
+Implement campaign creation and management.
+
+Allow businesses to:
+
+- Create campaigns.
+- Define campaign objectives.
+- Select products.
+- Choose target audiences.
+- Set campaign start and end dates.
+- Allocate budgets for advertising where supported.
+- Monitor campaign results.
+- Compare campaign performance.
+
+Distinguish organic publishing from paid advertising.
+
+Do not represent organic publishing as paid advertising or promise access to advertising inventory without the relevant platform APIs.
+
+### MODULE J: NOTIFICATIONS
+
+Implement in-app and email notifications for:
+
+- Successful publishing.
+- Failed publishing.
+- Upcoming scheduled posts.
+- Account disconnections.
+- Expiring permissions.
+- Important trend discoveries.
+- Performance milestones.
+- Subscription events.
+
+## 5. USER INTERFACE AND EXPERIENCE
+
+Create a premium, modern SaaS interface.
+
+Design direction:
+
+- Professional.
+- Minimalist.
+- Modern.
+- Responsive.
+- Intuitive.
+- Data-focused.
+- Easy for non-technical business owners.
+
+Suggested visual identity:
+
+- Dark navy or charcoal base.
+- Purple and electric blue accents.
+- Clean white typography.
+- Subtle gradients.
+- Rounded cards.
+- Professional charts.
+- Consistent spacing.
+- Smooth but restrained animations.
+
+Support light and dark themes.
+
+Create these main screens:
+
+1. Landing page.
+2. Registration and login.
+3. Onboarding wizard.
+4. Main dashboard.
+5. Trend discovery.
+6. Advertisement creation studio.
+7. Social account management.
+8. Publishing calendar.
+9. Content library.
+10. Analytics dashboard.
+11. Campaign management.
+12. AI marketing assistant.
+13. Team management.
+14. Billing and subscriptions.
+15. Settings.
+16. Super administrator dashboard.
+
+The main navigation should be intuitive and consistent.
+
+Do not overcrowd the dashboard.
+
+Prioritize important metrics and actions.
+
+Include empty states, loading states, error states, success notifications, and responsive mobile layouts.
+
+## 6. TECHNICAL ARCHITECTURE
+
+Use a modular, scalable architecture.
+
+Recommended stack:
+
+Frontend:
+- Next.js.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- A consistent accessible component library.
+- Charting library for analytics.
+
+Mobile application:
+- Flutter, introduced as a separate application after the web MVP is stable.
+
+Backend:
+- Python.
+- FastAPI.
+- Pydantic.
+- SQLAlchemy.
+
+Database:
+- PostgreSQL.
+- Redis for caching, queues, and temporary coordination.
+
+Background processing:
+- Celery or an equivalent reliable task queue.
+- Scheduled jobs.
+- Asynchronous API operations.
+
+AI:
+- OpenAI API.
+- Structured AI outputs.
+- Prompt templates.
+- AI service abstraction layer.
+- Model usage monitoring.
+
+File storage:
+- S3-compatible object storage.
+- Secure media upload.
+- Image and video validation.
+- Media processing pipeline.
+
+Infrastructure:
+- Docker.
+- Docker Compose for local development.
+- CI/CD pipelines.
+- Cloud deployment architecture.
+- Structured logging.
+- Error monitoring.
+
+Use current stable, mutually compatible dependency versions and document them.
+
+Avoid unnecessary microservices initially. Start with a well-structured modular monolith and extract independent services only when justified by scale.
+
+## 7. DATABASE DESIGN
+
+Design a normalized PostgreSQL database.
+
+Include entities such as:
+
+- users
+- organizations
+- organization_members
+- business_profiles
+- subscriptions
+- social_accounts
+- social_account_permissions
+- oauth_credentials
+- products
+- media_assets
+- content_posts
+- platform_post_variants
+- publishing_jobs
+- publishing_attempts
+- campaigns
+- campaign_posts
+- trend_records
+- trend_categories
+- audience_insights
+- engagement_metrics
+- analytics_snapshots
+- ai_generations
+- ai_recommendations
+- notifications
+- audit_logs
+- usage_records
+
+Requirements:
+
+- Proper primary and foreign keys.
+- Database indexes.
+- Unique constraints.
+- Timestamps.
+- Organization-level data isolation.
+- Appropriate cascading rules.
+- Database migrations.
+- Row-level security where appropriate.
+
+Provide an ER diagram and explain important relationships.
+
+## 8. SECURITY AND PRIVACY
+
+Security is mandatory.
+
+Implement:
+
+- Secure password hashing.
+- Access and refresh token security.
+- Encrypted OAuth credentials.
+- HTTPS.
+- Input validation.
+- Output sanitization.
+- CSRF protection where applicable.
+- Rate limiting.
+- Role-based authorization.
+- Tenant isolation.
+- Secure file uploads.
+- Audit logging.
+- Secrets management.
+- Backup and recovery procedures.
+
+Never expose API keys or OAuth secrets in frontend code.
+
+Never commit secrets to Git.
+
+Use environment variables and provide a documented .env.example.
+
+Implement privacy-conscious data retention and deletion processes.
+
+## 9. SUBSCRIPTION AND BUSINESS MODEL
+
+Build a SaaS subscription architecture.
+
+Suggested initial plans:
+
+FREE:
+- One business profile.
+- Limited AI generations.
+- Basic content management.
+
+STARTER:
+- More AI generations.
+- Basic scheduling.
+- Limited social accounts.
+
+PROFESSIONAL:
+- Multiple social accounts.
+- Trend intelligence.
+- Advanced analytics.
+- Smart scheduling.
+
+BUSINESS:
+- Multiple team members.
+- Multiple business profiles.
+- Advanced reporting.
+- Increased usage limits.
+
+AGENCY:
+- Multiple clients.
+- Client workspaces.
+- Team permissions.
+- Centralized campaign management.
+
+Implement subscription enforcement and usage tracking.
+
+Make payment providers configurable. Investigate payment solutions that support the intended countries, including Rwanda, before selecting a provider.
+
+Do not hardcode payment credentials.
+
+## 10. TESTING AND QUALITY ASSURANCE
+
+Create:
+
+- Unit tests.
+- API integration tests.
+- Database tests.
+- Authentication tests.
+- Authorization tests.
+- Publishing workflow tests.
+- Scheduling tests.
+- AI service tests.
+- Frontend component tests.
+- End-to-end tests.
+
+Use mocked social media APIs for development and automated testing.
+
+Create integration tests for real providers only when authorized credentials and sandbox environments are available.
+
+Test edge cases such as:
+
+- Expired OAuth tokens.
+- Disconnected accounts.
+- Duplicate publishing requests.
+- API rate limits.
+- Failed uploads.
+- Invalid media formats.
+- Background worker failures.
+- Time-zone differences.
+- Insufficient subscription limits.
+- Unauthorized organization access.
+
+## 11. DEVELOPMENT STRATEGY
+
+Work in clearly defined phases.
+
+PHASE 1: FOUNDATION
+- Project structure.
+- Database.
+- Authentication.
+- Organization management.
+- Main dashboard.
+- Business profiles.
+
+PHASE 2: CONTENT MANAGEMENT
+- Product management.
+- Media uploads.
+- AI advertisement generation.
+- Content library.
+- Platform-specific previews.
+
+PHASE 3: SOCIAL INTEGRATION
+- OAuth.
+- Account connections.
+- Publishing adapters.
+- Publishing queue.
+- Scheduling calendar.
+
+PHASE 4: TREND INTELLIGENCE
+- Trend ingestion.
+- Trend classification.
+- Trend scoring.
+- Trend dashboard.
+- Recommendation engine.
+
+PHASE 5: ANALYTICS
+- Metrics ingestion.
+- Cross-platform reporting.
+- Audience activity.
+- Posting-time recommendations.
+
+PHASE 6: ADVANCED AI
+- AI marketing assistant.
+- Content recommendations.
+- Campaign insights.
+- Personalized optimization.
+
+PHASE 7: COMMERCIALIZATION
+- Subscriptions.
+- Billing.
+- Usage limits.
+- Administration.
+- Production deployment.
+
+Complete and test each phase before moving to the next.
+
+## 12. IMPORTANT ENGINEERING RULES
+
+1. Do not generate the entire application in one giant file.
+2. Use clean architecture and separation of concerns.
+3. Use reusable components.
+4. Maintain strict TypeScript types.
+5. Use API contracts and validation.
+6. Keep frontend and backend responsibilities separate.
+7. Document every major module.
+8. Avoid unnecessary dependencies.
+9. Never hardcode fake analytics as real data.
+10. Never expose secret credentials.
+11. Do not create non-functional buttons.
+12. Do not claim that an integration works before it has been tested.
+13. Provide meaningful error messages.
+14. Make the application responsive.
+15. Write maintainable and readable code.
+16. Implement proper logging and monitoring.
+17. Include database migrations.
+18. Keep the system extensible for new social networks.
+19. Respect third-party API terms and permissions.
+20. Prioritize a working MVP before advanced features.
+
+If credentials or API approvals are unavailable, implement the integration interface, mock provider for testing, and clearly documented setup instructions. Mark the integration as not connected until genuine authorization succeeds.
+
+## 13. REQUIRED DELIVERABLES
+
+Produce:
+
+1. Complete software architecture.
+2. System architecture diagram.
+3. Database ER diagram.
+4. Project directory structure.
+5. Frontend application.
+6. Backend API.
+7. Database models and migrations.
+8. Authentication system.
+9. AI integration layer.
+10. Social integration framework.
+11. Publishing and scheduling engine.
+12. Analytics framework.
+13. Automated tests.
+14. Docker configuration.
+15. Environment variable template.
+16. API documentation.
+17. Installation guide.
+18. Deployment guide.
+19. Security documentation.
+20. Development roadmap.
+
+## 14. HOW TO START
+
+Before writing extensive code:
+
+STEP 1: Inspect the existing development environment and project files.
+
+STEP 2: Identify the existing stack and avoid overwriting working code without justification.
+
+STEP 3: Present the proposed architecture and explain the technology choices.
+
+STEP 4: Identify external dependencies, API approvals, credentials, and possible limitations.
+
+STEP 5: Create the project structure and implementation roadmap.
+
+STEP 6: Begin implementation with Phase 1.
+
+STEP 7: Test each feature before proceeding.
+
+STEP 8: Maintain a DEVELOPMENT_STATUS.md file documenting completed work, pending work, known issues, and next steps.
+
+Do not stop after generating a plan or a collection of code snippets. Implement the application incrementally and verify that each stage works.
+
+If a decision requires external credentials, approval, or human authorization, identify the blocker and continue implementing everything that can be completed independently.
+
+## FINAL OBJECTIVE
+
+Deliver a secure, scalable, intelligent, commercially viable SaaS platform that brings trend discovery, AI advertisement creation, social media publishing, smart scheduling, and marketing analytics together in one ecosystem.
+
+The experience should make a small business owner feel that they have access to an entire digital marketing department through one platform.
+
+Build for real businesses, real users, real integrations, and long-term scalability.
+
+Project name: VIRALPILOT AI.
+
+Start by inspecting the project and presenting the technical architecture. Then build the first working phase.

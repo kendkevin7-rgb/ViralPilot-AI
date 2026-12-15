@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 248 250 252;
+  --surface: 255 255 255;
+  --surface-muted: 241 245 249;
+  --surface-elevated: 255 255 255;
+  --line: 226 232 240;
+  --ink: 15 23 42;
+  --ink-muted: 71 85 105;
+  --ink-faint: 100 116 139;
+}
+
+.dark {
+  --bg: 6 8 20;
+  --surface: 12 16 32;
+  --surface-muted: 17 23 44;
+  --surface-elevated: 20 27 52;
+  --line: 37 45 72;
+  --ink: 241 245 249;
+  --ink-muted: 165 176 199;
+  --ink-faint: 122 134 161;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-500/30;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-faint/30;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-ink-faint/50;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface shadow-card;
+  }
+
+  .label-base {
+    @apply mb-1.5 block text-sm font-medium text-ink-muted;
+  }
+
+  .input-base {
+    @apply w-full rounded-xl border border-line bg-surface-muted/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-faint focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .page-container {
+    @apply mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-300 via-brand-400 to-accent-400 bg-clip-text text-transparent;
+  }
+
+  .grid-glow {
+    background-image:
+      linear-gradient(rgba(124, 77, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124, 77, 255, 0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+}
